@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨터 기초 연습장</title>
+<style>
+  :root {
+    --bg: #FBFAF6;
+    --card: #FFFFFF;
+    --text: #333333;
+    --muted: #6B6B6B;
+    --line: #E6E2D8;
+    --sky: #CFE6F7;   --sky-dark: #A9D1EE;
+    --mint: #CDEFE3;  --mint-dark: #A6E0CB;
+    --yellow: #FFF1C9; --yellow-dark: #FFE29A;
+    --ok: #DDF2E4;  --ok-line: #9FD3AF;
+    --no: #FBE3E1;  --no-line: #EBB2AC;
+    --accent: var(--sky);
+    --accent-dark: var(--sky-dark);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  header h1 { font-size: 24px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); }
+
+  /* 탭 */
+  .tabs { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 18px; }
+  .tab {
+    min-height: 44px; padding: 10px 22px;
+    border: 2px solid var(--line); border-radius: 999px;
+    background: var(--card); color: var(--text);
+    font: inherit; font-weight: 600; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .tab:hover { border-color: var(--tab-dark); }
+  .tab[aria-selected="true"] { background: var(--tab); border-color: var(--tab-dark); }
+  .tab[data-tab="keys"]  { --tab: var(--sky);    --tab-dark: var(--sky-dark); }
+  .tab[data-tab="icons"] { --tab: var(--mint);   --tab-dark: var(--mint-dark); }
+  .tab[data-tab="mouse"] { --tab: var(--yellow); --tab-dark: var(--yellow-dark); }
+
+  /* 카드 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 8px solid var(--accent);
+    border-radius: 20px;
+    padding: 24px 28px 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+  }
+  .panel[hidden] { display: none; }
+  #panel-keys  { --accent: var(--sky);    --accent-dark: var(--sky-dark); }
+  #panel-icons { --accent: var(--mint);   --accent-dark: var(--mint-dark); }
+  #panel-mouse { --accent: var(--yellow); --accent-dark: var(--yellow-dark); }
+  .card h2 { font-size: 22px; margin: 0 0 4px; }
+  .desc { color: var(--muted); margin: 0 0 18px; }
+
+  .btn {
+    min-height: 44px; padding: 8px 20px;
+    border: 2px solid var(--line); border-radius: 14px;
+    background: var(--card); color: var(--text);
+    font: inherit; font-weight: 600; cursor: pointer;
+    transition: filter .15s;
+  }
+  .btn:hover { filter: brightness(.95); }
+  .btn:disabled { opacity: .45; cursor: default; filter: none; }
+
+  .result {
+    margin-top: 20px; min-height: 56px;
+    padding: 14px 18px; border-radius: 14px;
+    background: #F6F4EE; border: 1px solid var(--line);
+    font-size: 18px;
+  }
+  .result.ok { background: var(--ok); border-color: var(--ok-line); }
+  .result.no { background: var(--no); border-color: var(--no-line); }
+  .result .hint { display: block; margin-top: 4px; font-size: 16px; }
+
+  kbd {
+    display: inline-block; padding: 1px 8px;
+    border: 1px solid #CFCAC0; border-bottom-width: 3px; border-radius: 8px;
+    background: #fff; font-family: inherit; font-size: 16px; font-weight: 700;
+  }
+
+  /* 동그란 선택 칩 */
+  .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pick {
+    min-height: 38px; padding: 4px 16px;
+    border: 2px solid var(--line); border-radius: 999px;
+    background: #fff; color: var(--text); font: inherit; font-size: 16px; cursor: pointer;
+  }
+  .pick:hover { border-color: var(--accent-dark); }
+  .pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-dark); font-weight: 600; }
+
+  /* ① 단축키 연습 */
+  .task {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    padding: 18px 20px; border-radius: 16px; background: #F3F9FD;
+    margin-bottom: 18px;
+  }
+  .task .label { color: var(--muted); }
+  .badge {
+    padding: 2px 12px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    background: #fff; border: 1px solid var(--sky-dark);
+  }
+  .task .what { font-size: 24px; font-weight: 700; }
+  .keyboard {
+    display: flex; gap: 16px; align-items: flex-end;
+    padding: 16px; border-radius: 16px; background: #F4F2EC;
+    overflow-x: auto;
+  }
+  .kmain, .knav { display: flex; flex-direction: column; gap: 5px; }
+  .kmain .frow { margin-bottom: 6px; }
+  .krow { display: flex; gap: 5px; }
+  .key {
+    flex: 0 0 auto; width: 46px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #D6D1C6; border-bottom-width: 4px; border-radius: 9px;
+    background: #fff; font-size: 17px; font-weight: 700; user-select: none;
+    transition: background .1s, transform .05s;
+  }
+  .key.small { font-size: 13px; }
+  .key.blank { visibility: hidden; }
+  .key.down { background: var(--sky-dark); transform: translateY(2px); }
+  .key.good { background: var(--ok); border-color: var(--ok-line); }
+  .keys-note { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+
+  /* ② 버튼·아이콘 사전 */
+  .icon-group { margin: 18px 0 8px; font-size: 17px; }
+  .icon-group:first-of-type { margin-top: 0; }
+  .icon-grid {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  }
+  .icon-card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-height: 118px; padding: 14px 8px 10px;
+    border: 2px solid var(--line); border-radius: 18px;
+    background: var(--card); font: inherit; color: var(--text); cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .icon-card:hover { border-color: var(--mint-dark); }
+  .icon-card[aria-pressed="true"] { background: var(--mint); border-color: var(--mint-dark); }
+  .icon-card svg { width: 40px; height: 40px; }
+  .icon-card .nm { font-weight: 600; text-align: center; line-height: 1.35; }
+  .icon-card .sub-nm { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.3; }
+  .icons-layout { display: grid; gap: 20px; grid-template-columns: 1fr 300px; align-items: start; }
+  .icon-detail svg { display: block; width: 52px; height: 52px; margin-bottom: 6px; }
+  .icon-detail dl { margin: 0; }
+  .icon-detail dt { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  .icon-detail dd { margin: 0; }
+  .icon-detail .title { font-weight: 700; font-size: 19px; }
+  .sticky-detail { position: sticky; top: 12px; margin-top: 0; }
+  @media (max-width: 820px) {
+    .icons-layout { grid-template-columns: 1fr; }
+    .sticky-detail { position: static; order: -1; }
+  }
+
+  /* ③ 마우스·키보드 연습 */
+  .checks { margin-top: 20px; padding: 16px 18px; border-radius: 16px; background: #FFFBEF; border: 1px solid var(--yellow-dark); }
+  .checks h3 { margin: 0 0 6px; font-size: 18px; }
+  .check-groups { display: grid; gap: 6px 24px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .check-groups h4 { margin: 10px 0 2px; font-size: 16px; }
+  .check-groups .note { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+  .checks ul { list-style: none; margin: 0; padding: 0; }
+  .checks li { padding: 2px 0; font-size: 15px; color: var(--muted); }
+  .checks li b { font-weight: 600; }
+  .checks li::before { content: "○ "; }
+  .checks li.done { color: var(--text); }
+  .checks li.done b { font-weight: 700; }
+  .checks li.done::before { content: "✔ "; color: #3E9B60; }
+  .ex-body:focus { outline: 3px solid var(--yellow-dark); outline-offset: -3px; }
+  #panel-mouse > .result { margin-top: 14px; }
+
+  .explorer { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .ex-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 12px; background: #F4F2EC; border-bottom: 1px solid var(--line);
+  }
+  .ex-bar .btn { min-height: 38px; padding: 4px 14px; }
+  .ex-path { font-weight: 600; }
+  .ex-body {
+    display: grid; gap: 10px; padding: 16px; min-height: 210px;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); align-content: start;
+  }
+  .item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 6px; border: 2px solid transparent; border-radius: 14px;
+    cursor: default; user-select: none; text-align: center;
+  }
+  .item:hover { background: #FBF7EA; }
+  .item.selected { background: var(--yellow); border-color: var(--yellow-dark); }
+  .item.cut { opacity: .45; }
+  .item.drop-target { border-color: #E0B94C; border-style: dashed; background: #FFF6DA; }
+  .item .emo { font-size: 40px; line-height: 1.2; }
+  .item .nm { font-size: 15px; word-break: break-all; }
+  .item input { width: 100%; font: inherit; font-size: 15px; text-align: center; }
+  .ex-empty { color: var(--muted); grid-column: 1 / -1; }
+  .ex-tip { margin: 0; padding: 0 16px 12px; font-size: 15px; color: var(--muted); }
+  .preview {
+    margin: 0 16px 16px; padding: 12px 16px; border-radius: 12px;
+    background: #FFFBEF; border: 1px solid var(--yellow-dark);
+  }
+  .preview[hidden] { display: none; }
+
+  .ctx {
+    position: fixed; z-index: 10; min-width: 250px; padding: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.14);
+    font-size: 16px;
+  }
+  .ctx[hidden] { display: none; }
+  .ctx button {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 6px 12px; text-align: left;
+    border: 0; border-radius: 8px; background: none; font: inherit; color: var(--text); cursor: pointer;
+  }
+  .ctx button .ic { width: 22px; text-align: center; }
+  .ctx button .lb { flex: 1; white-space: nowrap; }
+  .ctx button .sc { color: var(--muted); font-size: 14px; }
+  .ctx button:hover:not(:disabled) { background: var(--yellow); }
+  .ctx button:disabled { color: #B5B0A6; cursor: default; }
+  .ctx hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+
+  .sub { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; margin-top: 20px; }
+  .box { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .box h3 { margin: 0 0 8px; font-size: 17px; }
+  .scroller {
+    height: 150px; overflow-y: auto; padding: 4px 12px;
+    border-radius: 10px; background: #FFFBEF;
+  }
+  .scroller p { margin: 6px 0; }
+  .kb-area textarea, .kb-area input {
+    width: 100%; font: inherit; padding: 8px 10px;
+    border: 1px solid #D6D1C6; border-radius: 10px; background: #fff;
+  }
+  .kb-area textarea { height: 76px; resize: vertical; }
+  .kb-area .row2 { display: flex; gap: 10px; margin-top: 8px; }
+
+  footer { margin-top: 22px; text-align: center; }
+
+  @media (max-width: 820px) {
+    .sub { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🖥️ 컴퓨터 기초 연습장</h1>
+    <p>단축키, 한글·엑셀·파워포인트의 버튼, 마우스·키보드 조작을 직접 눌러 보며 익혀 봅시다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="keys" aria-selected="true">⌨️ 단축키 연습</button>
+    <button class="tab" role="tab" data-tab="icons" aria-selected="false">🗂️ 버튼·아이콘 사전</button>
+    <button class="tab" role="tab" data-tab="mouse" aria-selected="false">🖱️ 마우스·키보드 연습</button>
+  </nav>
+
+  <!-- ① 단축키 연습 -->
+  <section class="card panel" id="panel-keys">
+    <h2>⌨️ 단축키 연습</h2>
+    <p class="desc">연습할 프로그램을 고른 뒤, 할 일을 단축키로 해 보세요. 실제 키보드에서 키를 누르면 됩니다.</p>
+    <div class="chips-row" id="key-cats"></div>
+    <div class="task">
+      <span class="label">할 일</span>
+      <span class="badge" id="key-app"></span>
+      <span class="what" id="key-what"></span>
+    </div>
+    <div class="keyboard" id="keyboard"></div>
+    <p class="keys-note">💡 한글 입력 상태여도 괜찮습니다. 이 연습에서 누른 단축키는 실제로 저장·인쇄되지 않습니다. 맞히면 다음 문제로 넘어갑니다.</p>
+    <div class="result" id="key-result" aria-live="polite">키를 눌러 보세요.</div>
+  </section>
+
+  <!-- ② 버튼·아이콘 사전 -->
+  <section class="card panel" id="panel-icons" hidden>
+    <h2>🗂️ 버튼·아이콘 사전</h2>
+    <p class="desc">한글·엑셀·파워포인트(워드 포함)에서 자주 보는 버튼입니다. 카드를 누르면 이름, 하는 일, 있는 곳, 단축키가 나옵니다.</p>
+    <div class="icons-layout">
+      <div id="icon-groups"></div>
+      <div class="result sticky-detail" id="icon-result" aria-live="polite">궁금한 버튼 카드를 눌러 보세요.</div>
+    </div>
+  </section>
+
+  <!-- ③ 마우스·키보드 연습 -->
+  <section class="card panel" id="panel-mouse" hidden>
+    <h2>🖱️ 마우스·키보드 연습</h2>
+    <p class="desc">가상 폴더 창과 입력 칸에서 아래 '해 볼 동작'을 하나씩 해 보세요. 실제 컴퓨터의 파일은 바뀌지 않습니다.</p>
+    <div class="explorer">
+      <div class="ex-bar">
+        <button class="btn" id="ex-back" disabled>⬅ 뒤로</button>
+        <span class="ex-path" id="ex-path">내 PC</span>
+      </div>
+      <div class="ex-body" id="ex-body" tabindex="0" aria-label="가상 폴더 창"></div>
+      <p class="ex-tip">💡 파일 위에서, 그리고 빈 곳에서 오른쪽 클릭하면 서로 다른 메뉴가 나옵니다. 파일을 클릭한 뒤에는 키보드로도 다룰 수 있습니다.</p>
+      <div class="preview" id="ex-preview" hidden></div>
+    </div>
+
+    <div class="result" id="mouse-result" aria-live="polite">폴더나 파일을 클릭해 보세요.</div>
+
+    <div class="sub">
+      <div class="box">
+        <h3>🖱️ 스크롤 연습</h3>
+        <div class="scroller" id="scroller"></div>
+      </div>
+      <div class="box kb-area">
+        <h3>⌨️ 키보드 연습</h3>
+        <textarea id="kb-text" placeholder="여기를 클릭하고 글자를 써 보세요."></textarea>
+        <div class="row2">
+          <input id="kb-name" placeholder="이름 칸">
+          <input id="kb-class" placeholder="반 칸 (Tab으로 이동)">
+        </div>
+      </div>
+    </div>
+
+    <div class="checks">
+      <h3>✅ 해 볼 동작</h3>
+      <div class="check-groups" id="check-groups"></div>
+    </div>
+  </section>
+
+  <footer>
+    <button class="btn" id="reset">🔄 처음부터 다시</button>
+  </footer>
+</div>
+
+<div class="ctx" id="ctx" role="menu" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setResult(el, html, kind) {
+  el.innerHTML = html;
+  el.classList.remove('ok', 'no');
+  if (kind) el.classList.add(kind);
+}
+
+/* ---------- 탭 ---------- */
+let currentTab = 'keys';
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => { showTab(btn.dataset.tab); btn.blur(); });
+});
+function showTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'panel-' + name);
+  hideCtx();
+  clearDownKeys();
+}
+
+/* =====================================================
+   ① 단축키 연습
+   ===================================================== */
+// m: 함께 누르는 키(c=Ctrl, s=Shift, a=Alt), code: 키 위치, label: 정답 표시, hint: 정답을 직접 말하지 않는 단서
+const SHORTCUTS = [
+  // 공통
+  { cat: '공통', app: '모든 프로그램', what: '복사하기',        m: 'c',  code: 'KeyC', label: 'C', hint: '영어로 복사는 Copy입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '붙여넣기',        m: 'c',  code: 'KeyV', label: 'V', hint: '복사할 때 쓰는 글자 키의 바로 오른쪽 키입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '잘라내기',        m: 'c',  code: 'KeyX', label: 'X', hint: '가위를 벌린 모양처럼 생긴 글자입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '실행 취소(되돌리기)', m: 'c', code: 'KeyZ', label: 'Z', hint: '알파벳의 맨 마지막 글자입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '다시 실행',       m: 'c',  code: 'KeyY', label: 'Y', hint: '실행 취소 키와 짝입니다. 알파벳 순서로 그 키의 바로 앞 글자입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '모두 선택하기',    m: 'c',  code: 'KeyA', label: 'A', hint: "영어로 '모두'는 All입니다." },
+  { cat: '공통', app: '모든 프로그램', what: '저장하기',        m: 'c',  code: 'KeyS', label: 'S', hint: '영어로 저장은 Save입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '인쇄(출력)하기',   m: 'c',  code: 'KeyP', label: 'P', hint: '영어로 인쇄는 Print입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '글자 찾기',       m: 'c',  code: 'KeyF', label: 'F', hint: '영어로 찾기는 Find입니다.' },
+  { cat: '공통', app: '모든 프로그램', what: '파일 열기',       m: 'c',  code: 'KeyO', label: 'O', hint: '영어로 열기는 Open입니다.' },
+  { cat: '공통', app: '워드·엑셀·파워포인트', what: '찾아서 바꾸기', m: 'c', code: 'KeyH', label: 'H', hint: '찾기에 쓰는 글자 키에서 오른쪽으로 두 칸 간 키입니다.' },
+  { cat: '공통', app: '한글·워드·파워포인트·엑셀', what: '글자 굵게(진하게)', m: 'c', code: 'KeyB', label: 'B', hint: '영어로 굵게는 Bold입니다.' },
+  { cat: '공통', app: '한글·워드·파워포인트·엑셀', what: '글자 기울이기',    m: 'c', code: 'KeyI', label: 'I', hint: '영어로 기울임꼴은 Italic입니다.' },
+  { cat: '공통', app: '한글·워드·파워포인트·엑셀', what: '글자에 밑줄 긋기', m: 'c', code: 'KeyU', label: 'U', hint: '영어로 밑줄은 Underline입니다.' },
+  // 한글
+  { cat: '한글', app: '한글', what: '글자 모양 창 열기',      m: 'a',  code: 'KeyL', label: 'L', hint: "글자를 뜻하는 영어 Letter를 떠올려 보세요." },
+  { cat: '한글', app: '한글', what: '문단 모양 창 열기',      m: 'a',  code: 'KeyT', label: 'T', hint: "글 덩어리(Text)를 떠올려 보세요." },
+  { cat: '한글', app: '한글', what: '저장하기 (한글 방식)',    m: 'a',  code: 'KeyS', label: 'S', hint: '다른 프로그램의 저장 단축키와 같은 글자를, Ctrl 대신 다른 키와 함께 누릅니다.' },
+  { cat: '한글', app: '한글', what: '불러오기 (파일 열기)',    m: 'a',  code: 'KeyO', label: 'O', hint: '영어로 열기는 Open입니다.' },
+  { cat: '한글', app: '한글', what: '다른 이름으로 저장하기',  m: 'a',  code: 'KeyV', label: 'V', hint: '붙여넣기 단축키에 쓰는 글자와 같은 글자입니다.' },
+  { cat: '한글', app: '한글', what: '모양 복사 (글자 모양만 복사)', m: 'a', code: 'KeyC', label: 'C', hint: '복사 단축키에 쓰는 글자와 같은 글자입니다.' },
+  { cat: '한글', app: '한글·워드', what: '쪽 나누기 (다음 쪽에서 시작)', m: 'c', code: 'Enter', label: 'Enter', hint: '평소 줄을 바꿀 때 누르는 큰 키를 함께 누릅니다.' },
+  // 엑셀
+  { cat: '엑셀', app: '엑셀', what: '오늘 날짜 넣기',          m: 'c',  code: 'Semicolon', label: ';', hint: '가운데 줄 오른쪽에 있는 문장 부호 키입니다.' },
+  { cat: '엑셀', app: '엑셀', what: '셀 안에서 줄 바꾸기',     m: 'a',  code: 'Enter', label: 'Enter', hint: '평소 줄을 바꿀 때 쓰는 키를 함께 누릅니다.' },
+  { cat: '엑셀', app: '엑셀', what: '자동 합계 넣기',          m: 'a',  code: 'Equal', label: '=', hint: '계산 결과를 나타내는 수학 기호 키입니다.' },
+  { cat: '엑셀', app: '엑셀', what: '셀 내용 고치기 (편집)',   m: '',   code: 'F2', label: 'F2', hint: '맨 윗줄 F 키들 가운데 앞쪽에 있는 키 하나입니다.' },
+  { cat: '엑셀', app: '엑셀', what: '맨 처음 셀(A1)로 가기',   m: 'c',  code: 'Home', label: 'Home', hint: "'집, 처음 자리'라는 뜻의 키를 함께 누릅니다." },
+  { cat: '엑셀', app: '엑셀', what: '표의 맨 아래 칸으로 가기', m: 'c', code: 'ArrowDown', label: '↓', hint: '가고 싶은 방향을 가리키는 키를 함께 누릅니다.' },
+  { cat: '엑셀', app: '엑셀', what: '필터 켜고 끄기',          m: 'cs', code: 'KeyL', label: 'L', hint: '고를 수 있는 목록(List)을 떠올려 보세요.' },
+  { cat: '엑셀', app: '엑셀', what: '위 칸 내용을 아래로 채우기', m: 'c', code: 'KeyD', label: 'D', hint: '영어로 아래쪽은 Down입니다.' },
+  // 파워포인트
+  { cat: '파워포인트', app: '파워포인트', what: '처음부터 슬라이드 쇼', m: '',  code: 'F5', label: 'F5', hint: '맨 윗줄 F 키들 가운데 하나입니다. 웹 페이지를 새로 고칠 때도 쓰입니다.' },
+  { cat: '파워포인트', app: '파워포인트', what: '지금 슬라이드부터 쇼', m: 's', code: 'F5', label: 'F5', hint: '처음부터 시작하는 단축키에 키 하나를 더 누릅니다.' },
+  { cat: '파워포인트', app: '파워포인트', what: '새 슬라이드 넣기',     m: 'c', code: 'KeyM', label: 'M', hint: '알파벳 순서로 N 바로 앞 글자입니다.' },
+  { cat: '파워포인트', app: '파워포인트', what: '고른 개체 복제하기',   m: 'c', code: 'KeyD', label: 'D', hint: '영어로 복제는 Duplicate입니다.' },
+  { cat: '파워포인트', app: '파워포인트', what: '여러 개체를 그룹으로 묶기', m: 'c', code: 'KeyG', label: 'G', hint: '영어로 묶음은 Group입니다.' },
+  { cat: '파워포인트', app: '파워포인트', what: '그룹 풀기',            m: 'cs', code: 'KeyG', label: 'G', hint: '그룹으로 묶는 단축키에 키 하나를 더 누릅니다.' },
+  { cat: '파워포인트', app: '파워포인트·워드', what: '글자 가운데 맞춤', m: 'c', code: 'KeyE', label: 'E', hint: '가운데를 뜻하는 영어 cEnter의 두 번째 글자입니다.' },
+];
+const KEY_CATS = ['전체', '공통', '한글', '엑셀', '파워포인트'];
+
+const MOD_NAME = { c: 'Ctrl', s: 'Shift', a: 'Alt' };
+const MOD_CODE = { c: 'ControlLeft', s: 'ShiftLeft', a: 'AltLeft' };
+const modsOf = (q) => q.m.split('');
+function comboHTML(q) {
+  return [...modsOf(q).map(m => MOD_NAME[m]), q.label].map(k => `<kbd>${esc(k)}</kbd>`).join(' + ');
+}
+function modHint(q) {
+  const ms = modsOf(q).map(m => MOD_NAME[m]);
+  if (!ms.length) return '다른 키와 함께 누르지 않고, 키 하나만 누릅니다.';
+  if (ms.length === 1) return `${ms[0]} 키를 누른 채로 다른 키 하나를 누릅니다.`;
+  return `${ms.join('와 ')} 키를 함께 누른 채로 다른 키 하나를 누릅니다.`;
+}
+function pressedText(e) {
+  const parts = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.shiftKey) parts.push('Shift');
+  if (e.altKey) parts.push('Alt');
+  let k = e.code || (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  if (/^Key[A-Z]$/.test(k)) k = k.slice(3);
+  else if (/^Digit\d$/.test(k)) k = k.slice(5);
+  else k = ({ Semicolon: ';', Equal: '=', Minus: '-', Comma: ',', Period: '.', Slash: '/', Quote: "'",
+              BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`', Space: 'Space',
+              ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k] || k);
+  parts.push(k);
+  return parts.map(p => `<kbd>${esc(p)}</kbd>`).join(' + ');
+}
+
+// 키보드 그림
+const F_ROW = [['Escape','Esc']].concat([...Array(12)].map((_, i) => ['F' + (i + 1), 'F' + (i + 1)]));
+const KB_ROWS = [
+  [['Backquote','`'],['Digit1','1'],['Digit2','2'],['Digit3','3'],['Digit4','4'],['Digit5','5'],['Digit6','6'],['Digit7','7'],['Digit8','8'],['Digit9','9'],['Digit0','0'],['Minus','-'],['Equal','='],['Backspace','Backspace',96]],
+  [['Tab','Tab',70],['KeyQ','Q'],['KeyW','W'],['KeyE','E'],['KeyR','R'],['KeyT','T'],['KeyY','Y'],['KeyU','U'],['KeyI','I'],['KeyO','O'],['KeyP','P'],['BracketLeft','['],['BracketRight',']'],['Backslash','\\',72]],
+  [['CapsLock','Caps Lock',84],['KeyA','A'],['KeyS','S'],['KeyD','D'],['KeyF','F'],['KeyG','G'],['KeyH','H'],['KeyJ','J'],['KeyK','K'],['KeyL','L'],['Semicolon',';'],['Quote',"'"],['Enter','Enter',109]],
+  [['ShiftLeft','Shift',108],['KeyZ','Z'],['KeyX','X'],['KeyC','C'],['KeyV','V'],['KeyB','B'],['KeyN','N'],['KeyM','M'],['Comma',','],['Period','.'],['Slash','/'],['ShiftRight','Shift',136]],
+  [['ControlLeft','Ctrl',70],['MetaLeft','Win',56],['AltLeft','Alt',56],['Space','Space',426],['AltRight','Alt',56],['ControlRight','Ctrl',70]],
+];
+const NAV_ROWS = [
+  [['Home','Home'],['PageUp','PgUp'],['Delete','Del']],
+  [['End','End'],['PageDown','PgDn'],['', '']],
+  [['', ''],['', ''],['', '']],
+  [['', ''],['ArrowUp','↑'],['', '']],
+  [['ArrowLeft','←'],['ArrowDown','↓'],['ArrowRight','→']],
+];
+const keyboardEl = $('#keyboard');
+function buildRows(parent, rows, firstClass) {
+  rows.forEach((row, i) => {
+    const r = document.createElement('div');
+    r.className = 'krow' + (i === 0 && firstClass ? ' ' + firstClass : '');
+    row.forEach(([code, label, w]) => {
+      const k = document.createElement('div');
+      k.className = 'key' + (label.length > 1 ? ' small' : '') + (code ? '' : ' blank');
+      if (code) k.dataset.code = code;
+      k.textContent = label;
+      if (w) k.style.width = w + 'px';
+      r.appendChild(k);
+    });
+    parent.appendChild(r);
+  });
+}
+const kmain = document.createElement('div'); kmain.className = 'kmain';
+buildRows(kmain, [F_ROW], 'frow');
+buildRows(kmain, KB_ROWS);
+const knav = document.createElement('div'); knav.className = 'knav';
+buildRows(knav, NAV_ROWS);
+keyboardEl.append(kmain, knav);
+
+const keyEls = (code) => keyboardEl.querySelectorAll(`[data-code="${code}"]`);
+function clearDownKeys() { keyboardEl.querySelectorAll('.key.down').forEach(k => k.classList.remove('down')); }
+function clearGoodKeys() { keyboardEl.querySelectorAll('.key.good').forEach(k => k.classList.remove('good')); }
+
+// 프로그램 고르기
+let keyCat = '전체';
+const catRow = $('#key-cats');
+KEY_CATS.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'pick';
+  b.textContent = c === '전체' ? '전체' : c;
+  b.setAttribute('aria-pressed', c === keyCat);
+  b.addEventListener('click', () => {
+    keyCat = c;
+    catRow.querySelectorAll('.pick').forEach(x => x.setAttribute('aria-pressed', x === b));
+    b.blur();
+    qIndex = 0;
+    showQuestion();
+  });
+  catRow.appendChild(b);
+});
+const quizList = () => keyCat === '전체' ? SHORTCUTS : SHORTCUTS.filter(q => q.cat === keyCat);
+
+let qIndex = 0, waitingNext = false, nextTimer = null, wrongCount = 0;
+function showQuestion() {
+  clearTimeout(nextTimer);
+  waitingNext = false;
+  wrongCount = 0;
+  clearGoodKeys();
+  const q = quizList()[qIndex];
+  $('#key-app').textContent = q.app;
+  $('#key-what').textContent = q.what;
+  setResult($('#key-result'), '키를 눌러 보세요.');
+}
+function nextQuestion() {
+  qIndex = (qIndex + 1) % quizList().length;
+  showQuestion();
+}
+
+const MOD_KEYS = ['Control', 'Shift', 'Alt', 'Meta', 'CapsLock', 'HangulMode', 'HanjaMode', 'Process', 'KanaMode', 'AltGraph'];
+document.addEventListener('keydown', (e) => {
+  if (currentTab !== 'keys') return;
+  keyEls(e.code).forEach(k => k.classList.add('down'));
+  // 브라우저 기능(저장 창, 새로 고침, 북마크 등)이 실행되지 않게 막음
+  if (e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.key) ||
+      ['Tab', ' ', 'Backspace', 'Enter', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key) || e.key.startsWith('Arrow')) {
+    e.preventDefault();
+  }
+  if (e.repeat || waitingNext) return;
+  if (MOD_KEYS.includes(e.key) || /^(Control|Shift|Alt|Meta)(Left|Right)$/.test(e.code)) return;
+
+  const q = quizList()[qIndex];
+  const need = modsOf(q);
+  const modsOk = e.ctrlKey === need.includes('c') && e.shiftKey === need.includes('s') &&
+                 e.altKey === need.includes('a') && !e.metaKey;
+  const keyOk = e.code ? e.code === q.code : e.key.toUpperCase() === q.label.toUpperCase();
+  if (modsOk && keyOk) {
+    waitingNext = true;
+    need.forEach(m => keyEls(MOD_CODE[m]).forEach(k => k.classList.add('good')));
+    keyEls(q.code).forEach(k => k.classList.add('good'));
+    setResult($('#key-result'), `✅ ${comboHTML(q)} = ${esc(q.what)}`, 'ok');
+    nextTimer = setTimeout(nextQuestion, 1800);
+    return;
+  }
+  wrongCount++;
+  let msg = `다시 눌러 보세요 · 누른 키: ${pressedText(e)}`;
+  let hint = modsOk && need.length
+    ? '함께 누르는 키는 맞았습니다. 나머지 키 하나를 다시 생각해 보세요.'
+    : modHint(q);
+  if (wrongCount >= 2) hint += ' ' + q.hint;
+  setResult($('#key-result'), `${msg}<span class="hint">💡 ${esc(hint)}</span>`, 'no');
+});
+document.addEventListener('keyup', (e) => {
+  keyEls(e.code).forEach(k => k.classList.remove('down'));
+  if (currentTab === 'keys' && e.key === 'Alt') e.preventDefault();
+  if (!e.ctrlKey) ['ControlLeft', 'ControlRight'].forEach(c => keyEls(c).forEach(k => k.classList.remove('down')));
+});
+window.addEventListener('blur', clearDownKeys);
+
+/* =====================================================
+   ② 버튼·아이콘 사전 (실제 프로그램 버튼을 본뜬 그림)
+   ===================================================== */
+const KFONT = 'font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif"';
+const SVG = {
+  save: '<rect x="4" y="4" width="24" height="24" rx="3" fill="#3D6FC4"/><rect x="9" y="4" width="13" height="9" fill="#fff"/><rect x="17.5" y="5.5" width="3" height="6" fill="#3D6FC4"/><rect x="8" y="17" width="16" height="11" fill="#E8EEF9"/>',
+  saveas: '<rect x="3" y="3" width="21" height="21" rx="3" fill="#3D6FC4"/><rect x="7" y="3" width="11" height="8" fill="#fff"/><rect x="7" y="15" width="13" height="9" fill="#E8EEF9"/><path d="M17 29l1-5 9-9 4 4-9 9z" fill="#F0A92E" stroke="#fff" stroke-width="1"/>',
+  open: '<path d="M3 8h9l2.5 3H27v4H3z" fill="#D99A1E"/><path d="M3 27l4.5-12H31l-4.5 12z" fill="#F5C451"/>',
+  print: '<rect x="9" y="3" width="14" height="9" fill="#fff" stroke="#555" stroke-width="1.6"/><rect x="3" y="11" width="26" height="12" rx="2.5" fill="#6B7280"/><rect x="9" y="18" width="14" height="11" fill="#fff" stroke="#555" stroke-width="1.6"/><path d="M12 22h8M12 25h6" stroke="#999" stroke-width="1.4"/><circle cx="25" cy="15" r="1.4" fill="#8FE0A0"/>',
+  undo: '<path d="M11 8L4 14l7 6" fill="none" stroke="#2F6FD6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14h14a7 7 0 0 1 0 14h-6" fill="none" stroke="#2F6FD6" stroke-width="3" stroke-linecap="round"/>',
+  redo: '<g transform="translate(32 0) scale(-1 1)"><path d="M11 8L4 14l7 6" fill="none" stroke="#2F6FD6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14h14a7 7 0 0 1 0 14h-6" fill="none" stroke="#2F6FD6" stroke-width="3" stroke-linecap="round"/></g>',
+  cut: '<path d="M13 20L23 3M19 20L9 3" stroke="#666" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="24" r="4.5" fill="none" stroke="#3D6FC4" stroke-width="2.6"/><circle cx="22" cy="24" r="4.5" fill="none" stroke="#3D6FC4" stroke-width="2.6"/>',
+  copy: '<rect x="4" y="3" width="16" height="20" rx="2" fill="#fff" stroke="#666" stroke-width="1.8"/><rect x="12" y="9" width="16" height="20" rx="2" fill="#fff" stroke="#3D6FC4" stroke-width="1.8"/><path d="M15 15h10M15 19h10M15 23h7" stroke="#9DB6E3" stroke-width="1.5"/>',
+  paste: '<rect x="4" y="6" width="20" height="23" rx="2.5" fill="#C98B4B"/><rect x="9" y="3" width="10" height="6" rx="1.5" fill="#6B7280"/><rect x="13" y="13" width="16" height="17" rx="1.5" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M16 18h10M16 22h10M16 26h7" stroke="#9DB6E3" stroke-width="1.5"/>',
+  painter: '<rect x="5" y="3" width="19" height="9" rx="2" fill="#F0A92E"/><path d="M24 7h3v8H16v4" fill="none" stroke="#555" stroke-width="2.2"/><rect x="13.5" y="19" width="5" height="10" rx="1.5" fill="#555"/>',
+  bold: `<text x="16" y="25" text-anchor="middle" font-size="22" font-weight="900" ${KFONT} fill="#222">가</text>`,
+  italic: `<text x="16" y="25" text-anchor="middle" font-size="21" font-style="italic" transform="skewX(-12) translate(5 0)" ${KFONT} fill="#222">가</text>`,
+  underline: `<text x="16" y="22" text-anchor="middle" font-size="20" ${KFONT} fill="#222">가</text><rect x="6" y="26" width="20" height="2.6" fill="#222"/>`,
+  fontcolor: `<text x="16" y="21" text-anchor="middle" font-size="19" ${KFONT} fill="#222">가</text><rect x="5" y="24.5" width="22" height="5" fill="#E53935"/>`,
+  center: '<g stroke="#444" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h22M9 13h14M5 19h22M9 25h14"/></g>',
+  find: '<circle cx="13" cy="13" r="8.5" fill="#EAF2FC" stroke="#444" stroke-width="2.6"/><path d="M19.5 19.5l8 8" stroke="#444" stroke-width="3.4" stroke-linecap="round"/>',
+  replace: `<text x="2" y="14" font-size="11" font-weight="700" ${KFONT} fill="#555">가</text><text x="17" y="29" font-size="11" font-weight="700" ${KFONT} fill="#2F6FD6">나</text><path d="M14 9h8a4 4 0 0 1 4 4v3" fill="none" stroke="#2F6FD6" stroke-width="2"/><path d="M23 14l3 3 3-3" fill="none" stroke="#2F6FD6" stroke-width="2" stroke-linecap="round"/>`,
+  table: '<rect x="3" y="5" width="26" height="22" rx="1.5" fill="#fff" stroke="#444" stroke-width="1.8"/><rect x="3" y="5" width="26" height="6" fill="#8FB3E8"/><path d="M3 11h26M3 16.5h26M3 22h26M11.7 5v22M20.3 5v22" stroke="#444" stroke-width="1.3"/>',
+  picture: '<rect x="3" y="5" width="26" height="22" rx="2.5" fill="#DDEEFF" stroke="#3D6FC4" stroke-width="1.8"/><circle cx="10" cy="11.5" r="3" fill="#F0A92E"/><path d="M4 26l8.5-10 6 6.5 4-4.5L28 26z" fill="#4CAF7A"/>',
+  shapes: '<rect x="3" y="14" width="14" height="14" rx="1" fill="#3D6FC4"/><circle cx="21" cy="11" r="8" fill="#F0A92E" opacity=".9"/>',
+  autosum: `<text x="16" y="26" text-anchor="middle" font-size="26" font-weight="700" font-family="Arial, sans-serif" fill="#1E7145">Σ</text>`,
+  filter: `<text x="2" y="13" font-size="10" font-weight="700" font-family="Arial" fill="#2F6FD6">A</text><text x="2" y="27" font-size="10" font-weight="700" font-family="Arial" fill="#C62828">Z</text><path d="M5 15v4" stroke="#555" stroke-width="1.6"/><path d="M13 6h17l-6.5 8.5V25l-4 2.5V14.5z" fill="#1E7145"/>`,
+  merge: '<rect x="2" y="7" width="28" height="18" fill="#fff" stroke="#444" stroke-width="1.6"/><path d="M11 7v4M11 21v4M21 7v4M21 21v4" stroke="#444" stroke-width="1.3"/><path d="M8 16h16" stroke="#1E7145" stroke-width="2"/><path d="M11 13l-3 3 3 3M21 13l3 3-3 3" fill="none" stroke="#1E7145" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  newslide: '<rect x="2" y="5" width="22" height="16" rx="1.5" fill="#fff" stroke="#C4462B" stroke-width="2"/><rect x="6" y="9" width="14" height="3" fill="#F2C4B8"/><circle cx="24" cy="23" r="6.5" fill="#C4462B"/><path d="M24 19.5v7M20.5 23h7" stroke="#fff" stroke-width="2.2"/>',
+  slideshow: '<rect x="3" y="4" width="26" height="17" rx="1.5" fill="#fff" stroke="#C4462B" stroke-width="2"/><path d="M13.5 8.5l7 4-7 4z" fill="#C4462B"/><path d="M16 21v6M10 28h12" stroke="#555" stroke-width="2.2" stroke-linecap="round"/>',
+  newfolder: '<path d="M2 8h9l2.5 3H28v16H2z" fill="#F5C451"/><path d="M2 8h9l2.5 3H2z" fill="#D99A1E"/><circle cx="24" cy="23" r="6.5" fill="#3E9B60"/><path d="M24 19.5v7M20.5 23h7" stroke="#fff" stroke-width="2.2"/>',
+};
+const svg = (name) => `<svg viewBox="0 0 32 32" aria-hidden="true">${SVG[name]}</svg>`;
+
+// name: 워드·엑셀·파워포인트에서 쓰는 이름, hwp: 한글에서 다르게 부르는 이름
+const ICON_GROUPS = [
+  { title: '📄 파일 다루기 (모든 프로그램)', items: [
+    { icon: 'save', name: '저장', does: '지금 작업한 내용을 파일에 보관합니다.',
+      where: '화면 맨 위 왼쪽의 작은 버튼 모음(빠른 실행 도구 모음), 또는 [파일] 메뉴', key: 'Ctrl + S (한글은 Alt + S도 됨)' },
+    { icon: 'saveas', name: '다른 이름으로 저장', does: '원본은 그대로 두고, 새 이름이나 다른 위치에 한 부 더 저장합니다.',
+      where: '[파일] 메뉴', key: 'F12 (워드·엑셀·파워포인트) / Alt + V (한글)' },
+    { icon: 'open', name: '열기', hwp: '불러오기', does: '컴퓨터에 저장된 파일을 엽니다.',
+      where: '[파일] 메뉴', key: 'Ctrl + O (한글은 Alt + O)' },
+    { icon: 'print', name: '인쇄', does: '문서를 종이로 뽑거나 PDF 파일로 저장합니다. 인쇄할 쪽과 장수를 고를 수 있습니다.',
+      where: '[파일] 메뉴 → 인쇄', key: 'Ctrl + P (한글은 Alt + P도 됨)' },
+    { icon: 'undo', name: '실행 취소', hwp: '되돌리기', does: '방금 한 작업을 되돌립니다. 여러 번 누르면 여러 단계 전으로 돌아갑니다.',
+      where: '화면 맨 위 빠른 실행 도구 모음 (한글은 도구 상자 왼쪽)', key: 'Ctrl + Z' },
+    { icon: 'redo', name: '다시 실행', does: '실행 취소로 되돌린 작업을 다시 합니다.',
+      where: '실행 취소 버튼 바로 옆', key: 'Ctrl + Y (한글은 Ctrl + Shift + Z)' },
+  ]},
+  { title: '📋 편집하기', items: [
+    { icon: 'cut', name: '잘라내기', hwp: '오려 두기', does: '고른 것을 원래 자리에서 빼서 옮길 준비를 합니다. 붙여넣기와 함께 씁니다.',
+      where: '[홈] 탭 → 클립보드 (한글은 [편집] 탭)', key: 'Ctrl + X' },
+    { icon: 'copy', name: '복사', hwp: '복사하기', does: '고른 것을 그대로 기억해 둡니다. 원래 자리에도 그대로 남습니다.',
+      where: '[홈] 탭 → 클립보드 (한글은 [편집] 탭)', key: 'Ctrl + C' },
+    { icon: 'paste', name: '붙여넣기', hwp: '붙이기', does: '잘라내거나 복사해 둔 것을 지금 커서 위치에 넣습니다.',
+      where: '[홈] 탭 → 클립보드 (한글은 [편집] 탭)', key: 'Ctrl + V' },
+    { icon: 'painter', name: '서식 복사', hwp: '모양 복사', does: '글자 내용은 빼고 모양(글꼴·크기·색)만 따라서 다른 글자에 입힙니다.',
+      where: '[홈] 탭 → 클립보드 (한글은 [편집] 탭)', key: 'Ctrl + Shift + C → Ctrl + Shift + V (워드·파워포인트) / Alt + C (한글)' },
+    { icon: 'find', name: '찾기', does: '문서에서 원하는 글자가 어디 있는지 찾습니다.',
+      where: '[홈] 탭 → 편집 (한글은 [편집] 탭)', key: 'Ctrl + F' },
+    { icon: 'replace', name: '바꾸기', hwp: '찾아 바꾸기', does: '특정 글자를 찾아서 다른 글자로 한꺼번에 바꿉니다.',
+      where: '[홈] 탭 → 편집 (한글은 [편집] 탭)', key: 'Ctrl + H (워드·엑셀·파워포인트) / Ctrl + F2 (한글)' },
+  ]},
+  { title: '✏️ 글자·문단 꾸미기', items: [
+    { icon: 'bold', name: '굵게', hwp: '진하게', does: '고른 글자를 두껍게 만듭니다. 한 번 더 누르면 원래대로 돌아옵니다.',
+      where: '[홈] 탭 → 글꼴 (한글은 서식 도구 상자)', key: 'Ctrl + B' },
+    { icon: 'italic', name: '기울임꼴', hwp: '기울임', does: '고른 글자를 오른쪽으로 비스듬히 기울입니다.',
+      where: '[홈] 탭 → 글꼴 (한글은 서식 도구 상자)', key: 'Ctrl + I' },
+    { icon: 'underline', name: '밑줄', does: '고른 글자 아래에 줄을 긋습니다.',
+      where: '[홈] 탭 → 글꼴 (한글은 서식 도구 상자)', key: 'Ctrl + U' },
+    { icon: 'fontcolor', name: '글꼴 색', hwp: '글자 색', does: '고른 글자의 색을 바꿉니다. 옆의 작은 ▾를 누르면 색을 고를 수 있습니다.',
+      where: '[홈] 탭 → 글꼴 (한글은 서식 도구 상자)', key: '없음 (마우스로 고름)' },
+    { icon: 'center', name: '가운데 맞춤', hwp: '가운데 정렬', does: '줄을 가운데로 모읍니다. 제목을 쓸 때 자주 씁니다.',
+      where: '[홈] 탭 → 단락 (엑셀은 맞춤, 한글은 서식 도구 상자)', key: 'Ctrl + E (워드·파워포인트) / Ctrl + Shift + C (한글)' },
+  ]},
+  { title: '🖼️ 넣기 (삽입)', items: [
+    { icon: 'table', name: '표', does: '칸과 줄로 된 표를 넣습니다. 몇 칸, 몇 줄인지 고를 수 있습니다.',
+      where: '[삽입] 탭 (한글은 [입력] 탭)', key: 'Ctrl + N, T (한글: Ctrl + N을 누르고 T)' },
+    { icon: 'picture', name: '그림', does: '컴퓨터에 저장된 사진이나 그림 파일을 문서에 넣습니다.',
+      where: '[삽입] 탭 (한글은 [입력] 탭)', key: 'Ctrl + N, I (한글: Ctrl + N을 누르고 I)' },
+    { icon: 'shapes', name: '도형', does: '네모, 동그라미, 화살표 같은 도형을 그립니다.',
+      where: '[삽입] 탭 (한글은 [입력] 탭)', key: '없음 (마우스로 고름)' },
+  ]},
+  { title: '📊 엑셀에서', items: [
+    { icon: 'autosum', name: '자동 합계', does: '위쪽이나 왼쪽에 있는 숫자들의 합계를 한 번에 구합니다. 옆 ▾로 평균·개수도 구할 수 있습니다.',
+      where: '[홈] 탭 → 편집, 또는 [수식] 탭', key: 'Alt + =' },
+    { icon: 'filter', name: '정렬 및 필터', does: '표를 가나다·크기 순서로 정렬하거나, 원하는 줄만 골라서 보이게 합니다.',
+      where: '[홈] 탭 → 편집, 또는 [데이터] 탭', key: 'Ctrl + Shift + L (필터)' },
+    { icon: 'merge', name: '병합하고 가운데 맞춤', does: '여러 칸을 한 칸으로 합치고 글자를 가운데에 놓습니다. 표 제목에 자주 씁니다.',
+      where: '[홈] 탭 → 맞춤', key: '없음 (마우스로 고름)' },
+  ]},
+  { title: '📽️ 파워포인트에서', items: [
+    { icon: 'newslide', name: '새 슬라이드', does: '지금 슬라이드 뒤에 새 슬라이드를 하나 넣습니다. 옆 ▾로 모양(레이아웃)을 고를 수 있습니다.',
+      where: '[홈] 탭 → 슬라이드, 또는 [삽입] 탭', key: 'Ctrl + M' },
+    { icon: 'slideshow', name: '처음부터 (슬라이드 쇼)', does: '발표 화면으로 바꿔 첫 슬라이드부터 크게 보여 줍니다. Esc를 누르면 끝납니다.',
+      where: '[슬라이드 쇼] 탭', key: 'F5 (지금 슬라이드부터는 Shift + F5)' },
+  ]},
+  { title: '🪟 윈도우 파일 탐색기에서', items: [
+    { icon: 'newfolder', name: '새 폴더', does: '파일을 정리해 담을 빈 폴더를 만듭니다.',
+      where: '파일 탐색기 위쪽 [새로 만들기] 버튼, 또는 빈 곳 오른쪽 클릭 → 새로 만들기', key: 'Ctrl + Shift + N' },
+  ]},
+];
+const iconGroupsEl = $('#icon-groups');
+const iconResult = $('#icon-result');
+ICON_GROUPS.forEach(g => {
+  const h = document.createElement('h3');
+  h.className = 'icon-group';
+  h.textContent = g.title;
+  const grid = document.createElement('div');
+  grid.className = 'icon-grid';
+  g.items.forEach(ic => {
+    const b = document.createElement('button');
+    b.className = 'icon-card';
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `${svg(ic.icon)}<span class="nm">${esc(ic.name)}</span>` +
+      (ic.hwp ? `<span class="sub-nm">한글: ${esc(ic.hwp)}</span>` : '');
+    b.addEventListener('click', () => {
+      iconGroupsEl.querySelectorAll('.icon-card').forEach(c => c.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      const names = ic.hwp ? `${esc(ic.name)} <span style="font-weight:400;font-size:16px">(한글에서는 「${esc(ic.hwp)}」)</span>` : esc(ic.name);
+      iconResult.classList.add('icon-detail');
+      setResult(iconResult,
+        `${svg(ic.icon)}<dl><dd class="title">${names}</dd>` +
+        `<dt>하는 일</dt><dd>${esc(ic.does)}</dd>` +
+        `<dt>있는 곳</dt><dd>${esc(ic.where)}</dd>` +
+        `<dt>단축키</dt><dd>${esc(ic.key)}</dd></dl>`, 'ok');
+    });
+    grid.appendChild(b);
+  });
+  iconGroupsEl.append(h, grid);
+});
+
+/* =====================================================
+   ③ 마우스·키보드 연습
+   ===================================================== */
+// [키, 동작 이름, 설명]
+const CHECK_GROUPS = [
+  { title: '🖱️ 마우스 기본', items: [
+    ['click', '클릭', '항목 하나 고르기'],
+    ['dbl-folder', '더블클릭', '폴더 열기'],
+    ['dbl-file', '더블클릭', '파일 열어 내용 보기'],
+    ['back', '뒤로 버튼 클릭', '위 폴더로 돌아가기'],
+    ['ctrlclick', 'Ctrl + 클릭', '떨어진 항목 여러 개 고르기'],
+    ['shiftclick', 'Shift + 클릭', '처음부터 끝까지 한꺼번에 고르기'],
+    ['right-item', '오른쪽 클릭', '파일·폴더 위에서 메뉴 열기'],
+    ['right-empty', '오른쪽 클릭', '빈 곳에서 메뉴 열기'],
+    ['drag', '드래그 앤 드롭', '파일을 폴더 위로 끌어 옮기기'],
+    ['scroll', '휠 스크롤', '스크롤 연습 글을 끝까지 내리기'],
+  ]},
+  { title: '📋 오른쪽 클릭 메뉴 (파일·폴더 위)', items: [
+    ['m-open', '열기', ''],
+    ['m-newwin', '새 창에서 열기', '폴더에서'],
+    ['m-openwith', '연결 프로그램', '파일에서'],
+    ['m-cut', '잘라내기', ''],
+    ['m-copy', '복사', ''],
+    ['m-paste-folder', '이 폴더에 붙여넣기', '폴더에서'],
+    ['m-shortcut', '바로 가기 만들기', ''],
+    ['m-rename', '이름 바꾸기', ''],
+    ['m-delete', '삭제', ''],
+    ['m-zip', '압축(ZIP) 파일로 압축', ''],
+    ['m-copypath', '경로로 복사', ''],
+    ['m-share', '공유', ''],
+    ['m-props', '속성', ''],
+  ]},
+  { title: '📋 오른쪽 클릭 메뉴 (빈 곳)', items: [
+    ['m-view', '보기', ''],
+    ['m-sort', '정렬 기준', ''],
+    ['m-refresh', '새로 고침', ''],
+    ['m-paste', '붙여넣기', ''],
+    ['m-newfolder', '새로 만들기: 폴더', ''],
+    ['m-newtext', '새로 만들기: 텍스트 문서', ''],
+    ['m-newhwp', '새로 만들기: 한글 문서', ''],
+    ['m-props-empty', '속성', ''],
+  ]},
+  { title: '⌨️ 폴더 창에서 쓰는 키', note: '폴더 창의 파일을 한 번 클릭한 뒤 누르세요.', items: [
+    ['k-arrow', '방향키', '다른 항목 고르기'],
+    ['k-enter', 'Enter', '고른 것 열기'],
+    ['k-back', 'Backspace', '위 폴더로 돌아가기'],
+    ['k-all', 'Ctrl + A', '모두 고르기'],
+    ['k-copy', 'Ctrl + C', '복사'],
+    ['k-cut', 'Ctrl + X', '잘라내기'],
+    ['k-paste', 'Ctrl + V', '붙여넣기'],
+    ['k-f2', 'F2', '이름 바꾸기'],
+    ['k-del', 'Delete', '삭제'],
+    ['k-props', 'Alt + Enter', '속성 보기'],
+  ]},
+  { title: '⌨️ 글자 입력 칸에서 쓰는 키', note: '아래 키보드 연습 칸을 클릭한 뒤 누르세요.', items: [
+    ['t-space', 'Space', '띄어쓰기'],
+    ['t-enter', 'Enter', '줄 바꾸기'],
+    ['t-back', 'Backspace', '커서 왼쪽 글자 지우기'],
+    ['t-del', 'Delete', '커서 오른쪽 글자 지우기'],
+    ['t-shift', 'Shift + 글자', '영어 대문자 쓰기'],
+    ['t-shiftsym', 'Shift + 숫자', '! @ # 같은 기호 쓰기'],
+    ['t-caps', 'Caps Lock', '대문자 고정 켜고 끄기'],
+    ['t-hangul', '한/영', '한글 ↔ 영어 바꾸기'],
+    ['t-arrow', '방향키', '커서 옮기기'],
+    ['t-homeend', 'Home / End', '줄의 처음 / 끝으로 가기'],
+    ['t-shiftarrow', 'Shift + 방향키', '글자 골라 칠하기(선택)'],
+    ['t-ctrla', 'Ctrl + A', '글 전체 선택'],
+    ['t-tab', 'Tab', '다음 칸으로 이동'],
+  ]},
+];
+const checkGroupsEl = $('#check-groups');
+CHECK_GROUPS.forEach(g => {
+  const div = document.createElement('div');
+  div.innerHTML = `<h4>${esc(g.title)}</h4>` + (g.note ? `<p class="note">${esc(g.note)}</p>` : '') +
+    '<ul>' + g.items.map(([k, name, d]) =>
+      `<li data-k="${k}"><b>${esc(name)}</b>${d ? ' — ' + esc(d) : ''}</li>`).join('') + '</ul>';
+  checkGroupsEl.appendChild(div);
+});
+function markDone(k) {
+  const li = checkGroupsEl.querySelector(`[data-k="${k}"]`);
+  if (li) li.classList.add('done');
+}
+
+let uid = 0;
+const mk = (type, emo, name, extra = {}) => ({ id: ++uid, type, emo, name, ...extra });
+function initialFiles() {
+  uid = 0;
+  return [
+    mk('folder', '📁', '사진', { children: [
+      mk('file', '🖼️', '바다.jpg', { text: '파도가 치는 바다 사진입니다. (가상 파일)' }),
+      mk('file', '🖼️', '운동회.jpg', { text: '학교 운동회 사진입니다. (가상 파일)' }),
+    ]}),
+    mk('folder', '📁', '문서', { children: [
+      mk('file', '📝', '자기소개.hwp', { text: '안녕하세요. 저는 1학년 학생입니다. (가상 한글 문서)' }),
+    ]}),
+    mk('file', '📄', '숙제.txt', { text: '수학 숙제: 교과서 34~35쪽 풀기 (가상 파일)' }),
+    mk('file', '📊', '성적표.xlsx', { text: '국어 90, 수학 85, 영어 88 (가상 엑셀 파일)' }),
+    mk('file', '📽️', '발표.pptx', { text: '모둠 발표 자료 슬라이드 5장 (가상 파워포인트 파일)' }),
+  ];
+}
+let root = initialFiles();
+let path = [];             // 열려 있는 폴더들 (빈 배열 = 내 PC)
+let selected = new Set();  // 고른 항목 id
+let anchorId = null;       // Shift + 클릭의 시작점
+let ctxTarget = null;      // 오른쪽 클릭한 항목 (빈 곳이면 null)
+let renamingId = null;
+let clip = null;           // { items, src(원래 목록), mode: 'cut' | 'copy' }
+const mouseResult = $('#mouse-result');
+const exBody = $('#ex-body');
+const preview = $('#ex-preview');
+
+const currentList = () => path.length ? path[path.length - 1].children : root;
+const findIn = (list, id) => list.find(x => x.id === id);
+const say = (html, kind = 'ok') => setResult(mouseResult, html, kind);
+const nameOf = (items) => items.length === 1 ? `'${esc(items[0].name)}'` : `항목 ${items.length}개`;
+function splitExt(name) {
+  const i = name.lastIndexOf('.');
+  return i > 0 ? [name.slice(0, i), name.slice(i)] : [name, ''];
+}
+function uniqueName(list, name, suffix) {
+  let [base, ext] = splitExt(name);
+  let n = suffix ? `${base}${suffix}${ext}` : name;
+  let i = 2;
+  while (list.some(x => x.name === n)) n = `${base}${suffix || ''} (${i++})${ext}`;
+  return n;
+}
+function cloneItem(it) {
+  const c = { ...it, id: ++uid };
+  if (it.children) c.children = it.children.map(cloneItem);
+  return c;
+}
+function containsList(folder, list) {   // folder 안(자기 포함)에 list가 있는지
+  if (!folder.children) return false;
+  if (folder.children === list) return true;
+  return folder.children.some(ch => containsList(ch, list));
+}
+const winPath = (it) => ['C:\\Users\\학생\\바탕 화면', ...path.map(f => f.name), ...(it ? [it.name] : [])].join('\\');
+const typeName = (it) => it.type === 'folder' ? '파일 폴더' :
+  ({ '.txt': '텍스트 문서', '.jpg': 'JPG 그림 파일', '.hwp': '한글 문서', '.xlsx': 'Excel 워크시트',
+     '.pptx': 'PowerPoint 프레젠테이션', '.zip': '압축(ZIP) 폴더' }[splitExt(it.name)[1]] ||
+     (it.shortcut ? '바로 가기' : '파일'));
+const selectedItems = () => currentList().filter(x => selected.has(x.id));
+
+function renderExplorer() {
+  $('#ex-path').textContent = ['내 PC', ...path.map(f => f.name)].join(' › ');
+  $('#ex-back').disabled = path.length === 0;
+  exBody.innerHTML = '';
+  const list = currentList();
+  if (!list.length) {
+    exBody.innerHTML = '<div class="ex-empty">빈 폴더입니다. 빈 곳에서 오른쪽 클릭해 보세요.</div>';
+    return;
+  }
+  list.forEach(it => {
+    const d = document.createElement('div');
+    d.className = 'item' + (selected.has(it.id) ? ' selected' : '') +
+                  (clip && clip.mode === 'cut' && clip.items.includes(it) ? ' cut' : '');
+    d.dataset.id = it.id;
+    d.draggable = renamingId !== it.id;
+    d.innerHTML = `<span class="emo">${it.emo}</span>`;
+    if (renamingId === it.id) {
+      const inp = document.createElement('input');
+      inp.value = it.name;
+      d.appendChild(inp);
+      setTimeout(() => {
+        inp.focus();
+        const [base] = splitExt(it.name);
+        inp.setSelectionRange(0, it.type === 'folder' ? it.name.length : base.length);
+      });
+      let done = false;
+      const finish = (save) => {
+        if (done) return; done = true;
+        const v = inp.value.trim();
+        if (save && v && v !== it.name) {
+          say(`✏️ 이름을 '${esc(it.name)}' → '${esc(v)}'(으)로 바꿨습니다.`);
+          it.name = v;
+        }
+        renamingId = null;
+        renderExplorer();
+        exBody.focus({ preventScroll: true });
+      };
+      inp.addEventListener('keydown', ev => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') finish(true);
+        if (ev.key === 'Escape') finish(false);
+      });
+      inp.addEventListener('blur', () => finish(true));
+    } else {
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = it.name;
+      d.appendChild(nm);
+    }
+    exBody.appendChild(d);
+  });
+}
+
+function itemFromEvent(e) {
+  const el = e.target.closest('.item');
+  if (!el) return null;
+  return findIn(currentList(), Number(el.dataset.id));
+}
+function setSelected(ids) {
+  selected = new Set(ids);
+  exBody.querySelectorAll('.item').forEach(el => el.classList.toggle('selected', selected.has(Number(el.dataset.id))));
+}
+
+/* --- 공통 동작 (마우스 메뉴와 키보드가 함께 씀) --- */
+function goBack() {
+  if (!path.length) return false;
+  path.pop();
+  selected.clear(); anchorId = null;
+  preview.hidden = true;
+  renderExplorer();
+  say('⬅ 뒤로 · 한 단계 위 폴더로 돌아왔습니다.');
+  return true;
+}
+function openItem(it) {
+  if (it.type === 'folder') {
+    path.push(it);
+    selected.clear(); anchorId = null;
+    preview.hidden = true;
+    renderExplorer();
+  } else {
+    preview.hidden = false;
+    preview.innerHTML = `<b>${it.emo} ${esc(it.name)}</b><br>${esc(it.text || '내용이 없는 파일입니다.')}`;
+  }
+}
+function startRename(it) {
+  setSelected([it.id]);
+  renamingId = it.id;
+  renderExplorer();
+  say('✏️ 새 이름을 쓰고 Enter를 누르세요. 취소는 Esc입니다.', null);
+}
+function doCut(items) {
+  clip = { items, src: currentList(), mode: 'cut' };
+  renderExplorer();
+  say(`✂️ ${nameOf(items)}을(를) 잘라냈습니다. 옮길 곳에서 붙여넣기(Ctrl + V) 하세요.`);
+}
+function doCopy(items) {
+  clip = { items, src: currentList(), mode: 'copy' };
+  say(`📋 ${nameOf(items)}을(를) 복사했습니다. 넣을 곳에서 붙여넣기(Ctrl + V) 하세요.`);
+}
+function doPaste(targetList, targetLabel) {
+  if (!clip) { say('붙여넣을 것이 없습니다. 먼저 복사하거나 잘라내세요.', 'no'); return false; }
+  const { items, src, mode } = clip;
+  if (items.some(it => it.type === 'folder' && containsList(it, targetList))) {
+    say('폴더를 자기 자신 안에 넣을 수는 없습니다.', 'no');
+    return false;
+  }
+  if (mode === 'cut') {
+    if (src === targetList) { clip = null; renderExplorer(); say('같은 자리라서 옮길 필요가 없습니다.', null); return true; }
+    items.forEach(it => {
+      const i = src.indexOf(it);
+      if (i >= 0) src.splice(i, 1);
+      it.name = uniqueName(targetList, it.name);
+      targetList.push(it);
+    });
+    clip = null;
+    say(`📌 ${nameOf(items)}을(를) ${esc(targetLabel)}(으)로 옮겼습니다. (잘라내기 → 붙여넣기 = 이동)`);
+  } else {
+    const made = items.map(it => {
+      const c = cloneItem(it);
+      c.name = uniqueName(targetList, it.name, src === targetList ? ' - 복사본' : '');
+      targetList.push(c);
+      return c;
+    });
+    say(`📌 ${nameOf(made)}을(를) ${esc(targetLabel)}에 붙여넣었습니다. (복사 → 붙여넣기 = 하나 더 만들기)`);
+  }
+  renderExplorer();
+  return true;
+}
+function doDelete(items) {
+  const list = currentList();
+  items.forEach(it => {
+    const i = list.indexOf(it);
+    if (i >= 0) list.splice(i, 1);
+  });
+  if (clip) {
+    clip.items = clip.items.filter(it => !items.includes(it));
+    if (!clip.items.length) clip = null;
+  }
+  selected.clear(); anchorId = null;
+  preview.hidden = true;
+  renderExplorer();
+  say(`🗑️ ${nameOf(items)}을(를) 삭제했습니다. 실제 컴퓨터에서는 휴지통으로 갑니다.`);
+}
+function showProps(target) {
+  preview.hidden = false;
+  if (target) {
+    const size = target.type === 'folder' ? `안에 든 항목 ${target.children.length}개` : `${(target.name.length * 3 + 5)} KB`;
+    preview.innerHTML = `<b>ℹ️ ${esc(target.name)} 속성</b><br>종류: ${esc(typeName(target))}<br>` +
+      `위치: ${esc(winPath(null))}<br>크기: ${esc(size)}<br>만든 날짜: 2026-03-02 오전 9:00`;
+  } else {
+    preview.innerHTML = `<b>ℹ️ 내 PC 속성</b><br>위치: ${esc(winPath(null))}<br>안에 든 항목 ${root.length}개`;
+  }
+  say('ℹ️ 속성 · 파일의 종류, 위치, 크기, 만든 날짜 같은 정보를 봅니다.');
+}
+const hereLabel = () => path.length ? `'${path[path.length - 1].name}' 폴더` : '내 PC';
+
+/* --- 마우스 --- */
+exBody.addEventListener('mousedown', (e) => {
+  if (e.target.tagName !== 'INPUT') exBody.focus({ preventScroll: true });
+});
+exBody.addEventListener('click', (e) => {
+  hideCtx();
+  if (renamingId) return;
+  const it = itemFromEvent(e);
+  if (!it) { setSelected([]); anchorId = null; return; }
+  const list = currentList();
+  if (e.ctrlKey || e.metaKey) {
+    const s = new Set(selected);
+    s.has(it.id) ? s.delete(it.id) : s.add(it.id);
+    setSelected(s);
+    anchorId = it.id;
+    markDone('ctrlclick');
+    say(`Ctrl + 클릭 확인 · 지금 ${selected.size}개를 골랐습니다. 떨어져 있는 항목을 골라 담을 때 씁니다.`);
+  } else if (e.shiftKey && anchorId && findIn(list, anchorId)) {
+    const a = list.indexOf(findIn(list, anchorId)), b = list.indexOf(it);
+    setSelected(list.slice(Math.min(a, b), Math.max(a, b) + 1).map(x => x.id));
+    markDone('shiftclick');
+    say(`Shift + 클릭 확인 · 처음 고른 것부터 여기까지 ${selected.size}개를 한꺼번에 골랐습니다.`);
+  } else {
+    setSelected([it.id]);
+    anchorId = it.id;
+    markDone('click');
+    say(`클릭 확인 · '${esc(it.name)}'을(를) 골랐습니다. 클릭은 항목을 고를 때 씁니다.`);
+  }
+});
+
+exBody.addEventListener('dblclick', (e) => {
+  const it = itemFromEvent(e);
+  if (!it || renamingId || e.ctrlKey || e.shiftKey) return;
+  openItem(it);
+  if (it.type === 'folder') { markDone('dbl-folder'); say('더블클릭 확인 · 폴더나 프로그램을 열 때 씁니다'); }
+  else { markDone('dbl-file'); say('더블클릭 확인 · 파일을 열면 내용이 보입니다'); }
+});
+
+$('#ex-back').addEventListener('click', () => { if (goBack()) markDone('back'); });
+
+/* --- 오른쪽 클릭 메뉴 --- */
+const ctx = $('#ctx');
+function hideCtx() { ctx.hidden = true; ctxTarget = null; }
+function itemMenu(it, many) {
+  const isFolder = it.type === 'folder';
+  const one = !many;
+  return [
+    { ic: '📂', lb: '열기', sc: 'Enter', act: 'open', off: !one },
+    isFolder ? { ic: '🗗', lb: '새 창에서 열기', act: 'newwin', off: !one } : { ic: '🧩', lb: '연결 프로그램', sc: '›', act: 'openwith', off: !one },
+    '-',
+    { ic: '✂️', lb: '잘라내기', sc: 'Ctrl+X', act: 'cut' },
+    { ic: '📋', lb: '복사', sc: 'Ctrl+C', act: 'copy' },
+    ...(isFolder ? [{ ic: '📌', lb: '이 폴더에 붙여넣기', sc: 'Ctrl+V', act: 'paste-folder', off: !clip || !one }] : []),
+    { ic: '🔗', lb: '바로 가기 만들기', act: 'shortcut', off: !one },
+    { ic: '✏️', lb: '이름 바꾸기', sc: 'F2', act: 'rename', off: !one },
+    { ic: '🗑️', lb: '삭제', sc: 'Delete', act: 'delete' },
+    '-',
+    { ic: '🗜️', lb: '압축(ZIP) 파일로 압축', act: 'zip' },
+    { ic: '📎', lb: '경로로 복사', sc: 'Ctrl+Shift+C', act: 'copypath', off: !one },
+    { ic: '📤', lb: '공유', act: 'share' },
+    '-',
+    { ic: 'ℹ️', lb: '속성', sc: 'Alt+Enter', act: 'props', off: !one },
+  ];
+}
+function emptyMenu() {
+  return [
+    { ic: '🔳', lb: '보기', sc: '›', act: 'view' },
+    { ic: '↕️', lb: '정렬 기준: 이름순', act: 'sort' },
+    { ic: '🔄', lb: '새로 고침', sc: 'F5', act: 'refresh' },
+    '-',
+    { ic: '📌', lb: '붙여넣기', sc: 'Ctrl+V', act: 'paste', off: !clip },
+    { ic: '↩️', lb: '실행 취소', sc: 'Ctrl+Z', act: 'undo', off: true },
+    '-',
+    { ic: '📁', lb: '새로 만들기: 폴더', act: 'newfolder' },
+    { ic: '📄', lb: '새로 만들기: 텍스트 문서', act: 'newtext' },
+    { ic: '📝', lb: '새로 만들기: 한글 문서', act: 'newhwp' },
+    '-',
+    { ic: 'ℹ️', lb: '속성', sc: 'Alt+Enter', act: 'props-empty' },
+  ];
+}
+function showCtx(items, x, y) {
+  ctx.innerHTML = items.map(m => m === '-' ? '<hr>' :
+    `<button role="menuitem" data-act="${m.act}"${m.off ? ' disabled' : ''}>` +
+    `<span class="ic">${m.ic}</span><span class="lb">${esc(m.lb)}</span><span class="sc">${esc(m.sc || '')}</span></button>`).join('');
+  ctx.hidden = false;
+  const w = ctx.offsetWidth, h = ctx.offsetHeight;
+  ctx.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+  ctx.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+}
+exBody.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (renamingId) return;
+  const it = itemFromEvent(e);
+  if (it) {
+    if (!selected.has(it.id)) { setSelected([it.id]); anchorId = it.id; }
+    const many = selected.size > 1;
+    showCtx(itemMenu(it, many), e.clientX, e.clientY);
+    ctxTarget = it;
+    markDone('right-item');
+    say(`오른쪽 클릭 확인 · ${many ? `고른 항목 ${selected.size}개` : `'${esc(it.name)}'`}(으)로 할 수 있는 일이 메뉴로 나옵니다.`);
+  } else {
+    setSelected([]);
+    showCtx(emptyMenu(), e.clientX, e.clientY);
+    ctxTarget = null;
+    markDone('right-empty');
+    say('오른쪽 클릭 확인 · 빈 곳에서 누르면 새로 만들기, 붙여넣기 같은 메뉴가 나옵니다.');
+  }
+});
+
+function addNew(type, emo, name, extra) {
+  const list = currentList();
+  const it = mk(type, emo, uniqueName(list, name), extra);
+  list.push(it);
+  startRename(it);
+}
+
+ctx.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const it = ctxTarget;
+  const act = b.dataset.act;
+  const targets = it ? selectedItems() : [];
+  hideCtx();
+  const list = currentList();
+  let ok = true;
+  switch (act) {
+    case 'open':
+      openItem(it);
+      say('📂 열기 · 더블클릭한 것과 같습니다.');
+      break;
+    case 'newwin':
+      say('🗗 새 창에서 열기 · 지금 창은 그대로 두고 폴더를 새 창으로 엽니다. (이 연습장에서는 창이 하나뿐입니다)', null);
+      break;
+    case 'openwith':
+      say(`🧩 연결 프로그램 · '${esc(it.name)}'을(를) 어떤 프로그램으로 열지 고릅니다. (예: 메모장, 그림판, 한글)`, null);
+      break;
+    case 'cut': doCut(targets); break;
+    case 'copy': doCopy(targets); break;
+    case 'paste-folder': ok = doPaste(it.children, `'${it.name}' 폴더`); break;
+    case 'paste': ok = doPaste(list, hereLabel()); break;
+    case 'shortcut': {
+      const s = mk('file', '🔗', uniqueName(list, `${it.name} - 바로 가기`), { shortcut: true, text: `'${it.name}'을(를) 여는 바로 가기입니다. 원래 파일은 그대로 있습니다.` });
+      list.push(s);
+      renderExplorer();
+      say('🔗 바로 가기를 만들었습니다 · 원래 파일을 빨리 열 수 있는 연결 고리입니다. 지워도 원래 파일은 남습니다.');
+      break;
+    }
+    case 'rename': startRename(it); break;
+    case 'delete': doDelete(targets); break;
+    case 'zip': {
+      const base = targets.length === 1 ? splitExt(targets[0].name)[0] : '압축 파일';
+      const z = mk('file', '🗜️', uniqueName(list, base + '.zip'), { text: `${targets.map(t => t.name).join(', ')}을(를) 작게 묶은 압축 파일입니다. 메일로 보낼 때 편합니다.` });
+      list.push(z);
+      renderExplorer();
+      say(`🗜️ '${esc(z.name)}' 압축 파일을 만들었습니다 · 여러 파일을 하나로 묶거나 크기를 줄일 때 씁니다.`);
+      break;
+    }
+    case 'copypath':
+      say(`📎 경로를 복사했습니다 · 파일이 있는 위치 주소입니다.<br><kbd>${esc(winPath(it))}</kbd>`);
+      break;
+    case 'share':
+      say('📤 공유 · 메일이나 메신저로 파일을 다른 사람에게 보냅니다. (이 연습장에서는 실제로 보내지 않습니다)', null);
+      break;
+    case 'props': showProps(it); break;
+    case 'props-empty': showProps(path.length ? path[path.length - 1] : null); break;
+    case 'view':
+      say('🔳 보기 · 아이콘 크기(큰 아이콘, 자세히 등)를 바꿉니다. (이 연습장에서는 큰 아이콘으로 고정)', null);
+      break;
+    case 'sort':
+      list.sort((a, b) => (a.type === b.type ? 0 : a.type === 'folder' ? -1 : 1) || a.name.localeCompare(b.name, 'ko'));
+      renderExplorer();
+      say('↕️ 정렬 · 폴더를 먼저, 그다음 파일을 가나다(ABC) 순서로 늘어놓았습니다.');
+      break;
+    case 'refresh':
+      renderExplorer();
+      say('🔄 새로 고침 · 창의 내용을 다시 불러옵니다.');
+      break;
+    case 'newfolder': addNew('folder', '📁', '새 폴더', { children: [] }); break;
+    case 'newtext': addNew('file', '📄', '새 텍스트 문서.txt', { text: '빈 텍스트 문서입니다.' }); break;
+    case 'newhwp': addNew('file', '📝', '새 한글 문서.hwp', { text: '빈 한글 문서입니다.' }); break;
+  }
+  if (ok) markDone('m-' + act);
+});
+document.addEventListener('mousedown', (e) => { if (!ctx.hidden && !ctx.contains(e.target)) hideCtx(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideCtx(); });
+window.addEventListener('scroll', hideCtx, true);
+window.addEventListener('resize', hideCtx);
+
+/* --- 폴더 창 키보드 --- */
+function gridColumns() {
+  return getComputedStyle(exBody).gridTemplateColumns.split(' ').length || 1;
+}
+exBody.addEventListener('keydown', (e) => {
+  if (renamingId || e.target !== exBody) return;
+  const list = currentList();
+  const sel = selectedItems();
+  const one = sel.length === 1 ? sel[0] : null;
+  const c = e.code || (e.key.length === 1 ? 'Key' + e.key.toUpperCase() : e.key);
+  let handled = true;
+  if (e.key === 'Enter' && e.altKey) {
+    if (one) { showProps(one); markDone('k-props'); } else say('항목을 하나만 고른 뒤 Alt + Enter를 누르세요.', 'no');
+  } else if (e.key === 'Enter') {
+    if (one) { openItem(one); markDone('k-enter'); say('Enter 확인 · 고른 항목을 엽니다. 더블클릭과 같습니다.'); }
+    else say('항목을 하나만 고른 뒤 Enter를 누르세요.', 'no');
+  } else if (e.key === 'Backspace' || (e.altKey && e.key === 'ArrowLeft')) {
+    if (goBack()) markDone('k-back'); else say('이미 맨 위(내 PC)입니다. 폴더를 연 다음 눌러 보세요.', 'no');
+  } else if (e.key.startsWith('Arrow')) {
+    if (!list.length) return;
+    const cols = gridColumns();
+    let i = one ? list.indexOf(one) : -1;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+    i = i < 0 ? 0 : Math.max(0, Math.min(list.length - 1, i + step));
+    setSelected([list[i].id]); anchorId = list[i].id;
+    markDone('k-arrow');
+    say(`방향키 확인 · '${esc(list[i].name)}'(으)로 옮겨 골랐습니다.`);
+  } else if (e.ctrlKey && c === 'KeyA') {
+    setSelected(list.map(x => x.id));
+    markDone('k-all');
+    say(`Ctrl + A 확인 · 이 창의 항목 ${list.length}개를 모두 골랐습니다.`);
+  } else if (e.ctrlKey && c === 'KeyC') {
+    if (sel.length) { doCopy(sel); markDone('k-copy'); } else say('먼저 항목을 클릭해서 고르세요.', 'no');
+  } else if (e.ctrlKey && c === 'KeyX') {
+    if (sel.length) { doCut(sel); markDone('k-cut'); } else say('먼저 항목을 클릭해서 고르세요.', 'no');
+  } else if (e.ctrlKey && c === 'KeyV') {
+    if (doPaste(list, hereLabel())) markDone('k-paste');
+  } else if (e.key === 'F2') {
+    if (one) { startRename(one); markDone('k-f2'); } else say('항목을 하나만 고른 뒤 F2를 누르세요.', 'no');
+  } else if (e.key === 'Delete') {
+    if (sel.length) { doDelete(sel); markDone('k-del'); } else say('먼저 항목을 클릭해서 고르세요.', 'no');
+  } else {
+    handled = false;
+  }
+  if (handled) e.preventDefault();
+});
+
+/* --- 드래그 앤 드롭 --- */
+let dragItems = null;
+exBody.addEventListener('dragstart', (e) => {
+  const it = itemFromEvent(e);
+  if (!it) return;
+  if (!selected.has(it.id)) { setSelected([it.id]); anchorId = it.id; }
+  dragItems = selectedItems();
+  hideCtx();
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', String(it.id));
+});
+exBody.addEventListener('dragend', () => {
+  dragItems = null;
+  exBody.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+});
+exBody.addEventListener('dragover', (e) => {
+  const target = itemFromEvent(e);
+  exBody.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+  if (dragItems && target && target.type === 'folder' && !dragItems.includes(target)) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    e.target.closest('.item').classList.add('drop-target');
+  }
+});
+exBody.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const target = itemFromEvent(e);
+  if (!dragItems || !target || target.type !== 'folder' || dragItems.includes(target)) return;
+  const list = currentList();
+  const moving = dragItems;
+  moving.forEach(it => {
+    list.splice(list.indexOf(it), 1);
+    it.name = uniqueName(target.children, it.name);
+    target.children.push(it);
+  });
+  if (clip) { clip.items = clip.items.filter(x => !moving.includes(x)); if (!clip.items.length) clip = null; }
+  selected.clear(); anchorId = null; dragItems = null;
+  renderExplorer();
+  markDone('drag');
+  say(`드래그 앤 드롭 확인 · ${nameOf(moving)}을(를) '${esc(target.name)}' 폴더로 옮겼습니다. 파일을 다른 곳으로 옮길 때 씁니다.`);
+});
+
+/* --- 스크롤 --- */
+const scroller = $('#scroller');
+const SCROLL_LINES = [
+  '마우스 가운데 바퀴(휠)를 아래로 굴려 보세요.',
+  '휠을 굴리면 화면이 위아래로 움직입니다.',
+  '노트북 터치패드에서는 두 손가락으로 위아래로 쓸어내립니다.',
+  '휴대폰에서 화면을 밀어 올리는 것과 같은 역할입니다.',
+  '긴 문서나 웹 페이지를 읽을 때 많이 씁니다.',
+  '오른쪽 끝의 스크롤 막대를 끌어서 내려도 됩니다.',
+  '키보드의 Page Down 키로도 한 화면씩 내려갑니다.',
+  '거의 다 왔습니다. 조금 더 내려 보세요.',
+  '📍 여기가 글의 끝입니다.',
+];
+scroller.innerHTML = SCROLL_LINES.map(t => `<p>${esc(t)}</p>`).join('');
+let scrollDone = false;
+scroller.addEventListener('scroll', () => {
+  if (!scrollDone && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) {
+    scrollDone = true;
+    markDone('scroll');
+    say('스크롤 확인 · 긴 화면을 위아래로 움직일 때 씁니다');
+  }
+});
+
+/* --- 글자 입력 키보드 --- */
+const KB_MSG = {
+  't-space': 'Space · 글자 사이를 띄웁니다',
+  't-enter': 'Enter · 줄을 바꾸거나 입력을 마칠 때 씁니다',
+  't-back': 'Backspace · 커서 왼쪽 글자를 지웁니다',
+  't-del': 'Delete · 커서 오른쪽 글자를 지웁니다',
+  't-shift': 'Shift + 글자 · 영어 대문자가 됩니다',
+  't-shiftsym': 'Shift + 숫자 · 숫자 키 위에 그려진 기호(! @ # 등)가 써집니다',
+  't-caps': 'Caps Lock · 켜면 Shift 없이도 계속 대문자가 됩니다. 한 번 더 누르면 꺼집니다',
+  't-hangul': '한/영 · 한글과 영어 입력을 서로 바꿉니다',
+  't-arrow': '방향키 · 커서(깜빡이는 막대)를 위·아래·왼쪽·오른쪽으로 옮깁니다',
+  't-homeend': 'Home / End · 커서를 줄의 맨 처음 / 맨 끝으로 옮깁니다',
+  't-shiftarrow': 'Shift + 방향키 · 커서가 지나간 글자가 칠해져 선택됩니다',
+  't-ctrla': 'Ctrl + A · 칸 안의 글 전체를 선택합니다',
+  't-tab': 'Tab · 다음 입력 칸으로 이동합니다',
+};
+function kbHit(k) {
+  markDone(k);
+  say('⌨️ ' + KB_MSG[k] + ' (확인)');
+}
+const kbArea = document.querySelector('.kb-area');
+kbArea.addEventListener('keydown', (e) => {
+  if (e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') return;
+  const k = e.key, c = e.code || (/^[a-z]$/i.test(k) ? 'Key' + k.toUpperCase() : k === ' ' ? 'Space' : k);
+  if (k === 'HangulMode' || c === 'Lang1' || k === 'Lang1') kbHit('t-hangul');
+  else if (k === 'CapsLock') kbHit('t-caps');
+  else if (k === 'Tab') kbHit('t-tab');
+  else if (k === 'Enter') kbHit('t-enter');
+  else if (k === 'Backspace') kbHit('t-back');
+  else if (k === 'Delete') kbHit('t-del');
+  else if (k === 'Home' || k === 'End') kbHit('t-homeend');
+  else if (k.startsWith('Arrow')) kbHit(e.shiftKey ? 't-shiftarrow' : 't-arrow');
+  else if (e.ctrlKey && c === 'KeyA') kbHit('t-ctrla');
+  else if (k === ' ' || c === 'Space') kbHit('t-space');
+  else if (e.shiftKey && /^Digit\d$/.test(c)) kbHit('t-shiftsym');
+  else if (e.shiftKey && /^Key[A-Z]$/.test(c)) kbHit('t-shift');
+});
+// 한/영 키를 바로 알 수 없는 컴퓨터를 위해: 한글과 영어를 번갈아 쓰면 확인
+let lastScript = null;
+kbArea.addEventListener('input', (e) => {
+  const t = e.target;
+  const ch = t.value[t.selectionStart - 1] || '';
+  const s = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch) ? 'ko' : /[A-Za-z]/.test(ch) ? 'en' : null;
+  if (s && lastScript && s !== lastScript) kbHit('t-hangul');
+  if (s) lastScript = s;
+});
+
+/* ---------- 처음부터 다시 ---------- */
+$('#reset').addEventListener('click', () => {
+  keyCat = '전체';
+  catRow.querySelectorAll('.pick').forEach(x => x.setAttribute('aria-pressed', x.textContent === '전체'));
+  qIndex = 0;
+  showQuestion();
+  clearDownKeys();
+
+  iconGroupsEl.querySelectorAll('.icon-card').forEach(c => c.setAttribute('aria-pressed', 'false'));
+  iconResult.classList.remove('icon-detail');
+  setResult(iconResult, '궁금한 버튼 카드를 눌러 보세요.');
+
+  root = initialFiles();
+  path = []; selected = new Set(); anchorId = null; renamingId = null; dragItems = null; clip = null; lastScript = null;
+  hideCtx();
+  preview.hidden = true;
+  renderExplorer();
+  checkGroupsEl.querySelectorAll('li.done').forEach(el => el.classList.remove('done'));
+  scroller.scrollTop = 0; scrollDone = false;
+  $('#kb-text').value = ''; $('#kb-name').value = ''; $('#kb-class').value = '';
+  say('폴더나 파일을 클릭해 보세요.', null);
+
+  showTab('keys');
+  document.activeElement && document.activeElement.blur();
+});
+
+showQuestion();
+renderExplorer();
+</script>
+</body>
+</html>
